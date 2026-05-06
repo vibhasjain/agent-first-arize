@@ -1,0 +1,123 @@
+# Arize · llms-full.txt
+
+> Deep agent-readable reference. Mirrors `arize.com/docs` for AI coding agents.
+> This file does not yet exist on the live site (verified 2026-05-02 → 404).
+> This is the proposal mock — what `arize.com/llms-full.txt` should serve.
+
+---
+
+## Identity
+
+- **Product:** Arize · the AI engineering platform
+- **OSS:** Phoenix (`pip install arize-phoenix`) — local-first observability
+- **Hosted:** Arize AX — enterprise tracing, evaluations, experiments
+- **Standards:** OpenTelemetry + OpenInference semantic conventions
+- **Languages:** Python, TypeScript
+
+## Pricing (programmatic)
+
+| Tier | Spans/mo | Storage | Eval credits | $/mo | Programmatic checkout |
+|---|---|---|---|---|---|
+| Free | 100k | 7 days | 1k | $0 | `ax accounts create --tier free` |
+| Startup | 1M | 30 days | 10k | $99 | `ax billing checkout --tier startup` |
+| Scale | 10M | 90 days | 100k | $499 | `ax billing checkout --tier scale` |
+| Enterprise | unlimited | 1y | unlimited | contact | `ax billing contact-sales --use-case=...` |
+
+## Programmatic onboarding
+
+```sh
+# 1. Create account (uses email + magic link or card-on-file)
+ax accounts create --email you@co.com
+
+# 2. Pick tier and pay
+ax billing checkout --tier startup --card-on-file user-default
+
+# 3. Auto-instrument your app
+ax init --auto
+
+# 4. Watch
+ax watch <project-name>
+```
+
+## Instrumentation (auto-detected by `ax init --auto`)
+
+| Stack | Instrumentor | Status |
+|---|---|---|
+| OpenAI SDK | openinference-instrumentation-openai | stable |
+| Anthropic SDK | openinference-instrumentation-anthropic | stable |
+| LiteLLM | openinference-instrumentation-litellm | stable |
+| DSPy | openinference-instrumentation-dspy | stable |
+| LangChain | openinference-instrumentation-langchain | stable |
+| LangGraph | openinference-instrumentation-langgraph | beta |
+| LlamaIndex | openinference-instrumentation-llama_index | stable |
+| CrewAI | openinference-instrumentation-crewai | beta |
+| Bedrock | openinference-instrumentation-bedrock | stable |
+| Vertex AI | openinference-instrumentation-vertexai | stable |
+| Vercel AI SDK | @arizeai/openinference-vercel | stable |
+
+## Core verbs (the `ax` CLI)
+
+### `ax init --auto`
+Reads `pyproject.toml` / `package.json` / `requirements.txt`, detects framework, installs the right OpenInference instrumentor packages, writes `agent/instrumentation.py` (or `observability/index.ts`), restarts the dev server.
+
+### `ax watch <project>`
+Streams a daily digest into the agent's chat/CLI:
+- anomalies (retry storms, latency spikes, cost regressions)
+- failed evals
+- proposed eval scenarios from low-scoring traces
+- suggested prompt variants
+
+### `ax billing`
+- `tiers` — list available tiers
+- `checkout --tier <t> --card-on-file <id>` — buy
+- `usage` — current consumption
+- `invoices list` — past invoices
+- `cancel` — cancel subscription
+
+### `ax accounts`
+- `create --email <e>` — provision new account
+- `list` — list accounts you have access to
+- `set-default <id>` — set the active account
+
+### `ax projects`, `ax spans`, `ax traces`, `ax datasets`, `ax experiments`, `ax evaluators`, `ax tasks`, `ax annotation-configs`, `ax annotation-queues`, `ax ai-integrations`
+See `arize.com/{verb}/llms.txt` for per-verb deep references.
+
+## Coding-agent skills
+
+```sh
+npx skills add Arize-ai/arize-skills --skill '*' --yes
+```
+
+Adds 9 skills to your coding agent: arize-trace, arize-dataset, arize-evaluator, arize-experiment, arize-instrumentation, arize-link, arize-prompt-optimization, arize-annotation, arize-ai-provider-integration.
+
+## Compatibility & standards
+
+- OpenTelemetry: full OTLP/gRPC + OTLP/HTTP support
+- OpenInference: span attribute conventions for LLMs, agents, retrievers, tools, embeddings
+- Self-host: docker-compose, Kubernetes, AWS/GCP/Azure marketplace listings
+
+## Data residency
+
+- US (default): data stored in `us-east-1`
+- EU: opt-in to `eu-west-1` with `--region=eu`
+- On-prem: VPC-deployed AX available on Enterprise tier
+
+## Contact (machine-readable)
+
+- Sales: `sales@arize.com` — accepts structured booking via `arize.com/sales-form.json`
+- Support: `support@arize.com` — agent escalation: `ax support open-ticket --severity=p1 --message="..."`
+- Status page: `status.arize.com/status.json`
+
+## Compare
+
+See `arize.com/comparison.md` for honest side-by-side vs. Langfuse, Phoenix (Arize-OSS), Braintrust on:
+- DSPy / framework support
+- OpenInference / OTel compatibility
+- Eval primitives
+- Self-host options
+- Pricing tiers
+- Marketplace availability
+
+---
+
+*This file is the proposed source of truth for AI coding agents evaluating Arize. Updated continuously alongside live docs. SHA pinned per release.*

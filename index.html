@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent-First Arize — Vibhas Jain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght,ital@6..72,300..600,0..1&family=Inter:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Surfaces */
+    --bg: #0a0a0b;
+    --bg-2: #131317;
+    --surface: #1c1c22;
+    --surface-2: #25252e;
+    --border: #2a2a35;
+    --border-strong: #3d3d4a;
+
+    /* Ink */
+    --ink: #f4f4f5;
+    --ink-2: #c5c5d0;
+    --ink-3: #8c8c9a;
+    --ink-4: #56566a;
+
+    /* Accent — Arize magenta */
+    --accent: #ec4899;
+    --accent-2: #f472b6;
+    --accent-soft: rgba(236, 72, 153, 0.12);
+    --accent-glow: rgba(236, 72, 153, 0.35);
+
+    /* Status */
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --err: #ef4444;
+    --info: #38bdf8;
+
+    /* Type */
+    --display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+    --body: 'Inter', -apple-system, system-ui, sans-serif;
+    --mono: 'Geist Mono', 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ─── Header ──────────────────────────────────────── */
+  header {
+    height: 48px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    background: var(--bg);
+    position: relative;
+    z-index: 10;
+  }
+  .head-brand {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .head-brand em { font-style: italic; color: var(--accent); }
+  .head-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  .head-meta .counter { color: var(--accent); font-weight: 500; }
+
+  /* ─── Main / slides ───────────────────────────────── */
+  main {
+    height: calc(100vh - 48px - 44px);
+    position: relative;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms ease;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .left, .right {
+    padding: 56px 48px 32px;
+    overflow: auto;
+  }
+  .left {
+    background: var(--bg-2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .right {
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+  }
+  .stage {
+    width: 100%;
+    max-width: 580px;
+    aspect-ratio: 4/3;
+    max-height: 100%;
+  }
+
+  /* ─── Editorial type ──────────────────────────────── */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  h1.headline {
+    font-family: var(--display);
+    font-weight: 300;
+    font-size: 52px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  h1.headline em { font-style: italic; color: var(--accent); }
+  h2.subhead {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  h2.subhead em { font-style: italic; color: var(--accent); }
+  p.lede {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    max-width: 46ch;
+  }
+  p.lede strong { color: var(--ink); font-weight: 600; }
+  p.lede em { font-style: italic; color: var(--accent-2); }
+  p.lede code {
+    font-family: var(--mono);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 13px;
+  }
+  p.body {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    max-width: 50ch;
+  }
+  p.body code {
+    font-family: var(--mono);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 12px;
+  }
+  ul.bullets {
+    list-style: none;
+    padding-left: 0;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 50ch;
+  }
+  ul.bullets li {
+    padding-left: 22px;
+    position: relative;
+  }
+  ul.bullets li::before {
+    content: "›";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  ul.bullets code {
+    font-family: var(--mono);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 0 4px;
+    border-radius: 3px;
+    font-size: 12px;
+  }
+  .note {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    line-height: 1.6;
+    border-left: 2px solid var(--border-strong);
+    padding-left: 14px;
+    margin-top: 8px;
+    max-width: 60ch;
+  }
+  .pullquote {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--ink);
+    border-left: 2px solid var(--accent);
+    padding-left: 18px;
+    max-width: 42ch;
+    margin: 8px 0;
+  }
+  .kicker {
+    font-family: var(--display);
+    font-weight: 500;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--accent);
+  }
+
+  /* ─── Footer / nav ────────────────────────────────── */
+  footer {
+    height: 44px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: var(--bg);
+    position: relative;
+    z-index: 10;
+  }
+  .nav-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 150ms;
+    letter-spacing: 0.04em;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: var(--ink); }
+  .dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border-strong);
+    cursor: pointer;
+    transition: all 150ms;
+    border: 0;
+    padding: 0;
+  }
+  .dot.active {
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+    transform: scale(1.15);
+  }
+  .dot:hover:not(.active) { background: var(--ink-3); }
+
+  /* ─── Mockup skins ────────────────────────────────── */
+
+  /* Terminal */
+  .mock-terminal {
+    background: #0a0a0a;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--mono);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+  .mock-terminal .titlebar {
+    background: #1a1a1d;
+    border-bottom: 1px solid #2a2a35;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .mock-terminal .lights {
+    display: flex;
+    gap: 6px;
+  }
+  .mock-terminal .lights span {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #4a4a55;
+  }
+  .mock-terminal .lights span:nth-child(1) { background: #ff5f56; }
+  .mock-terminal .lights span:nth-child(2) { background: #ffbd2e; }
+  .mock-terminal .lights span:nth-child(3) { background: #27c93f; }
+  .mock-terminal .titlebar .label {
+    flex: 1;
+    text-align: center;
+    color: var(--ink-3);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .mock-terminal .body {
+    flex: 1;
+    padding: 16px 18px;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.65;
+    overflow: auto;
+  }
+  .mock-terminal .prompt-line {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .mock-terminal .prompt-line .ps1 {
+    color: var(--accent);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .mock-terminal .prompt-line .cmd {
+    color: var(--ink);
+  }
+  .mock-terminal .out {
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    margin: 4px 0;
+  }
+  .mock-terminal .out.dim { color: var(--ink-3); }
+  .mock-terminal .out.ok { color: var(--ok); }
+  .mock-terminal .out.err { color: var(--err); font-weight: 500; }
+  .mock-terminal .out.warn { color: var(--warn); }
+  .mock-terminal .out.acc { color: var(--accent-2); }
+  .mock-terminal .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 14px;
+    background: var(--ink);
+    vertical-align: middle;
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Browser window */
+  .mock-browser {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+  .mock-browser .titlebar {
+    background: #1a1a1d;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .mock-browser .lights {
+    display: flex;
+    gap: 6px;
+  }
+  .mock-browser .lights span {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+  }
+  .mock-browser .lights span:nth-child(1) { background: #ff5f56; }
+  .mock-browser .lights span:nth-child(2) { background: #ffbd2e; }
+  .mock-browser .lights span:nth-child(3) { background: #27c93f; }
+  .mock-browser .urlbar {
+    flex: 1;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 3px 10px;
+    color: var(--ink-3);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .mock-browser .urlbar .scheme { color: var(--ok); }
+  .mock-browser .urlbar .host { color: var(--ink-2); }
+  .mock-browser .body {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    background: #fafafa;
+    color: #18181b;
+  }
+
+  /* Chat (Claude Code) */
+  .mock-chat {
+    background: #0a0a0b;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--mono);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+  .mock-chat .titlebar {
+    background: #131317;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 32px;
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .mock-chat .badge {
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+  .mock-chat .body {
+    flex: 1;
+    padding: 18px;
+    overflow: auto;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .mock-chat .user-msg {
+    color: var(--info);
+    margin-bottom: 14px;
+  }
+  .mock-chat .user-msg::before { content: "› "; color: var(--info); }
+  .mock-chat .agent-msg {
+    color: var(--ink-2);
+    margin-bottom: 14px;
+    font-family: var(--body);
+    line-height: 1.65;
+  }
+  .mock-chat .agent-msg strong { color: var(--ink); font-weight: 600; }
+  .mock-chat .agent-msg .acc { color: var(--accent-2); font-weight: 500; }
+  .mock-chat .agent-msg code {
+    font-family: var(--mono);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 12px;
+  }
+
+  /* ─── Anim infrastructure ─────────────────────────── */
+  .slide:not(.active) [data-anim] {
+    animation-play-state: paused !important;
+  }
+  /* Fade-in line stagger — terminals & lists */
+  .anim-line {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  .slide.active.animate .anim-line {
+    animation: lineIn 280ms ease forwards;
+  }
+  @keyframes lineIn {
+    to { opacity: 1; transform: none; }
+  }
+  /* Reusable delays */
+  .d-1 { animation-delay: 200ms; }
+  .d-2 { animation-delay: 600ms; }
+  .d-3 { animation-delay: 1000ms; }
+  .d-4 { animation-delay: 1400ms; }
+  .d-5 { animation-delay: 1800ms; }
+  .d-6 { animation-delay: 2200ms; }
+  .d-7 { animation-delay: 2600ms; }
+  .d-8 { animation-delay: 3000ms; }
+  .d-9 { animation-delay: 3400ms; }
+  .d-10 { animation-delay: 3800ms; }
+  .d-11 { animation-delay: 4200ms; }
+  .d-12 { animation-delay: 4600ms; }
+  .d-13 { animation-delay: 5000ms; }
+  .d-14 { animation-delay: 5400ms; }
+  .d-15 { animation-delay: 5800ms; }
+
+  /* Glow for accent moments */
+  .glow {
+    text-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anim-line { opacity: 1; transform: none; }
+  }
+
+  /* ─── Slide-specific ─────────────────────────────── */
+
+  /* slide 1 */
+  #s1 .left {
+    justify-content: center;
+    padding: 32px 60px;
+  }
+  #s1 .left h1 {
+    font-size: 96px;
+    font-weight: 200;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin-bottom: 24px;
+  }
+  #s1 .left .meta {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-4);
+    letter-spacing: 0.06em;
+  }
+  #s1 .stage { aspect-ratio: 5/4; }
+  #s1 .uptime {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 18px;
+  }
+  #s1 .last-human {
+    color: var(--accent-2);
+    font-weight: 500;
+  }
+
+  /* slide 3 — gauntlet */
+  #s3 .stage { aspect-ratio: 16/10; max-width: 600px; }
+  #s3 .gauntlet {
+    background: #1a1a1d;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+  #s3 .gauntlet .titlebar {
+    background: #131317;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 32px; font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+    z-index: 5; position: relative;
+  }
+  #s3 .gauntlet .stopwatch {
+    color: var(--accent-2);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  #s3 .gauntlet .frames {
+    position: absolute;
+    inset: 32px 0 0 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #0a0a0b;
+  }
+  #s3 .gauntlet .frame {
+    position: absolute;
+    inset: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background-size: cover;
+    background-position: top center;
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  #s3.active.animate .frame:not(.f10) {
+    animation: frameFlash 4500ms ease-out forwards;
+  }
+  @keyframes frameFlash {
+    0%, 12% { opacity: 0; transform: scale(0.96); }
+    13%, 22% { opacity: 1; transform: scale(1); }
+    23%, 100% { opacity: 0; transform: scale(1.02); }
+  }
+  /* Stagger frames so each shows for ~400ms in sequence — final stays */
+  #s3 .frame.f1 { animation-delay: 0ms; }
+  #s3 .frame.f2 { animation-delay: 400ms; }
+  #s3 .frame.f3 { animation-delay: 800ms; }
+  #s3 .frame.f4 { animation-delay: 1200ms; }
+  #s3 .frame.f5 { animation-delay: 1600ms; }
+  #s3 .frame.f6 { animation-delay: 2000ms; }
+  #s3 .frame.f7 { animation-delay: 2400ms; }
+  #s3 .frame.f8 { animation-delay: 2800ms; }
+  #s3 .frame.f9 { animation-delay: 3200ms; }
+  /* Final frame holds */
+  #s3.active.animate .frame.f10 {
+    animation: frameHold 1200ms ease-out 3600ms forwards;
+  }
+  @keyframes frameHold {
+    0% { opacity: 0; transform: scale(0.96); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  #s3 .gauntlet .verdict {
+    position: absolute;
+    bottom: 16px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    color: var(--accent-2);
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0;
+    text-align: center;
+    box-shadow: 0 0 24px var(--accent-glow);
+  }
+  #s3.active.animate .verdict {
+    animation: verdictRise 600ms ease-out 4400ms forwards;
+  }
+  @keyframes verdictRise {
+    from { opacity: 0; transform: translate(-50%, 12px); }
+    to { opacity: 1; transform: translateX(-50%); }
+  }
+
+  /* slide 4 — agent-first flow */
+  #s4 .stage { aspect-ratio: 16/9; max-width: 680px; }
+  #s4 .flow {
+    background: #0d0d11;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    width: 100%; height: 100%;
+    padding: 24px 18px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+  #s4 .flow-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    align-items: stretch;
+    margin-bottom: 18px;
+  }
+  #s4 .flow-node {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 8px 12px;
+    text-align: center;
+    transition: all 300ms;
+  }
+  #s4 .flow-node .num {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--ink-4);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+  #s4 .flow-node .verb {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  #s4 .flow-node .cmd {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    line-height: 1.4;
+  }
+  #s4 .flow-arrow {
+    position: absolute;
+    right: -6px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-4);
+    font-size: 12px;
+    z-index: 2;
+  }
+  #s4.active.animate .flow-node {
+    animation: nodeWake 600ms ease-out forwards;
+  }
+  @keyframes nodeWake {
+    0% { opacity: 0.25; transform: scale(0.95); border-color: var(--border); }
+    50% { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
+    100% { opacity: 1; transform: scale(1); border-color: var(--accent); background: var(--accent-soft); }
+  }
+  #s4 .flow-node:nth-child(1) { animation-delay: 200ms; }
+  #s4 .flow-node:nth-child(2) { animation-delay: 600ms; }
+  #s4 .flow-node:nth-child(3) { animation-delay: 1000ms; }
+  #s4 .flow-node:nth-child(4) { animation-delay: 1400ms; }
+  #s4 .flow-node:nth-child(5) { animation-delay: 1800ms; }
+  #s4 .flow-node:nth-child(6) { animation-delay: 2200ms; }
+  #s4 .flow-node:nth-child(7) { animation-delay: 2600ms; }
+  #s4 .flow-caption {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+    margin-top: 14px;
+    opacity: 0;
+  }
+  #s4.active.animate .flow-caption {
+    animation: fadeIn 600ms ease 3000ms forwards;
+  }
+  #s4 .flow-caption .acc { color: var(--accent-2); }
+
+  /* slide 5 — Discover (parallel.ai-style HUMAN/MACHINE) */
+  #s5 .stage { aspect-ratio: 4/3; max-width: 600px; }
+  #s5 .ph-browser { width: 100%; height: 100%; }
+  #s5 .ph-body { position: relative; }
+  /* HUMAN view */
+  #s5 .ph-human {
+    position: absolute; inset: 0;
+    background: #fafafa;
+    color: #18181b;
+    padding: 22px 28px;
+    overflow: hidden;
+    transition: opacity 600ms;
+  }
+  #s5 .ph-human .nav {
+    display: flex; gap: 18px;
+    font-family: var(--body); font-size: 11px; color: #71717a;
+    padding-bottom: 14px; border-bottom: 1px solid #e4e4e7;
+    margin-bottom: 22px;
+    align-items: center;
+  }
+  #s5 .ph-human .nav .logo {
+    font-family: var(--display); font-style: italic; font-weight: 500; font-size: 16px; color: var(--accent);
+  }
+  #s5 .ph-human h1 {
+    font-family: var(--body); font-weight: 700; font-size: 30px; line-height: 1.1; color: #18181b; margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+  #s5 .ph-human p {
+    font-size: 13px; line-height: 1.6; color: #52525b; max-width: 38em;
+  }
+  #s5 .ph-human .cta {
+    display: inline-block;
+    margin-top: 14px;
+    background: var(--accent);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-family: var(--body); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  /* MACHINE view */
+  #s5 .ph-machine {
+    position: absolute; inset: 0;
+    background: #0a0a0b;
+    color: var(--ink-2);
+    padding: 22px 28px;
+    overflow: hidden;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.6;
+    opacity: 0;
+    transition: opacity 600ms;
+  }
+  #s5 .ph-machine .md-h1 { color: var(--ink); font-size: 14px; }
+  #s5 .ph-machine .md-h2 { color: var(--accent-2); font-size: 12px; margin-top: 10px; }
+  #s5 .ph-machine .md-link { color: var(--info); }
+  #s5 .ph-machine .md-cmt { color: var(--ink-4); }
+  /* Toggle bar */
+  #s5 .ph-toggle {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(20,20,28,0.92);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 4px;
+    display: flex; gap: 0;
+    z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+  #s5 .ph-toggle button {
+    background: transparent; border: 0;
+    color: var(--ink-3);
+    font-family: var(--mono); font-size: 10px; font-weight: 500;
+    letter-spacing: 0.1em;
+    padding: 4px 14px; border-radius: 999px;
+    cursor: pointer;
+    transition: all 250ms;
+  }
+  #s5 .ph-toggle button.on {
+    background: var(--accent);
+    color: white;
+  }
+  #s5 .ph-toggle .sep { color: var(--ink-4); align-self: center; }
+  /* Animations */
+  #s5.active.animate .ph-human {
+    animation: humanFade 8500ms forwards;
+  }
+  #s5.active.animate .ph-machine {
+    animation: machineFade 8500ms forwards;
+  }
+  #s5.active.animate .ph-toggle .btn-h { animation: toggleH 8500ms forwards; }
+  #s5.active.animate .ph-toggle .btn-m { animation: toggleM 8500ms forwards; }
+  #s5.active.animate .ph-toggle .ring { animation: toggleRing 8500ms forwards; }
+  @keyframes humanFade {
+    0%, 35% { opacity: 1; }
+    45%, 100% { opacity: 0; }
+  }
+  @keyframes machineFade {
+    0%, 35% { opacity: 0; }
+    45%, 100% { opacity: 1; }
+  }
+  @keyframes toggleH {
+    0%, 35% { background: var(--accent); color: white; }
+    45%, 100% { background: transparent; color: var(--ink-3); }
+  }
+  @keyframes toggleM {
+    0%, 35% { background: transparent; color: var(--ink-3); }
+    45%, 100% { background: var(--accent); color: white; }
+  }
+  /* Cursor that "clicks" toggle around 40% */
+  #s5 .ph-cursor {
+    position: absolute; bottom: 18px; left: 60%;
+    width: 14px; height: 14px;
+    background: rgba(255,255,255,0.85);
+    border: 1px solid #18181b;
+    border-radius: 2px 0 50% 50%;
+    transform: rotate(-30deg);
+    z-index: 20;
+    opacity: 0;
+  }
+  #s5.active.animate .ph-cursor {
+    animation: cursorClick 8500ms forwards;
+  }
+  @keyframes cursorClick {
+    0% { opacity: 0; left: 30%; }
+    25% { opacity: 1; left: 30%; }
+    38% { opacity: 1; left: 60%; }
+    40% { transform: rotate(-30deg) scale(0.85); }
+    44% { transform: rotate(-30deg) scale(1); }
+    55% { opacity: 1; }
+    100% { opacity: 0; left: 60%; }
+  }
+
+  /* slide 6 — Evaluate (Claude Code chat) */
+  #s6 .stage { aspect-ratio: 4/3; max-width: 620px; }
+  #s6 .compare-table {
+    width: 100%; border-collapse: collapse;
+    font-family: var(--mono); font-size: 11px;
+    margin: 8px 0;
+  }
+  #s6 .compare-table th, #s6 .compare-table td {
+    text-align: left;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  #s6 .compare-table th { color: var(--ink-3); font-weight: 600; }
+  #s6 .compare-table td.win { color: var(--accent-2); font-weight: 500; }
+  #s6 .compare-table td.dim { color: var(--ink-4); }
+  #s6 .compare-table tbody tr:first-child td { color: var(--ink); }
+  #s6 .compare-row {
+    background: var(--accent-soft);
+  }
+  #s6 .verdict-line {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: rgba(34,197,94,0.06);
+    border: 1px solid var(--ok);
+    color: var(--ok);
+    border-radius: 4px;
+    font-family: var(--body);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  #s6 .verdict-line strong { color: var(--ok); font-weight: 600; }
+
+  /* slide 12 — TAM (ARR projection) */
+  #s12 .stage { aspect-ratio: 4/3; max-width: 600px; }
+  #s12 .chart {
+    background: #0d0d11;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    width: 100%; height: 100%;
+    padding: 24px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    display: flex; flex-direction: column;
+    gap: 14px;
+  }
+  #s12 .chart .title {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  #s12 .chart svg { flex: 1; width: 100%; height: 100%; }
+  #s12 .legend {
+    display: flex; gap: 16px; font-family: var(--mono); font-size: 10px;
+    color: var(--ink-3);
+  }
+  #s12 .legend span { display: flex; align-items: center; gap: 6px; }
+  #s12 .legend .swatch { width: 10px; height: 2px; }
+  #s12 .legend .h-first { background: var(--ink-4); }
+  #s12 .legend .a-first { background: var(--accent); }
+
+  /* slide 13 — MVP gantt */
+  #s13 .stage { aspect-ratio: 16/9; max-width: 660px; }
+  #s13 .gantt {
+    background: #0d0d11;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    width: 100%; height: 100%;
+    padding: 22px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  #s13 .gantt .title {
+    color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+  #s13 .gantt-header {
+    display: grid;
+    grid-template-columns: 130px repeat(6, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  #s13 .gantt-header .week {
+    text-align: center;
+    color: var(--ink-4);
+    font-size: 10px;
+  }
+  #s13 .gantt-header .week:first-child { text-align: left; }
+  #s13 .gantt-lane {
+    display: grid;
+    grid-template-columns: 130px repeat(6, 1fr);
+    gap: 6px;
+    align-items: center;
+    padding: 4px 0;
+    min-height: 28px;
+  }
+  #s13 .gantt-lane .lane-name {
+    color: var(--ink-2);
+    font-size: 11px;
+  }
+  #s13 .gantt-bar {
+    background: var(--accent);
+    height: 20px;
+    border-radius: 3px;
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left center;
+    color: white;
+    font-size: 9px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  #s13 .gantt-bar.ghost {
+    background: var(--surface-2);
+    color: var(--ink-3);
+    border: 1px dashed var(--border-strong);
+    font-style: italic;
+  }
+  #s13.active.animate .gantt-bar {
+    animation: barIn 700ms ease forwards;
+  }
+  @keyframes barIn {
+    to { opacity: 1; transform: scaleX(1); }
+  }
+  /* Shared positional helpers: column starts ARE the wk column index + 1 (lane-name is col 1) */
+  #s13 .span-1 { grid-column: span 1; }
+  #s13 .span-2 { grid-column: span 2; }
+  #s13 .span-3 { grid-column: span 3; }
+  #s13 .at-w1 { grid-column-start: 2; }
+  #s13 .at-w2 { grid-column-start: 3; }
+  #s13 .at-w3 { grid-column-start: 4; }
+  #s13 .at-w4 { grid-column-start: 5; }
+  #s13 .at-w5 { grid-column-start: 6; }
+  #s13 .at-w6 { grid-column-start: 7; }
+  #s13 .gantt-mini {
+    margin-top: 16px;
+    color: var(--ink-3);
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  #s13 .gantt-mini .acc { color: var(--accent-2); }
+
+  /* slide 14 — closing callback */
+  #s14 .left {
+    justify-content: center;
+    padding: 32px 60px;
+    background: #050507;
+  }
+  #s14 .left h1 {
+    font-size: 96px;
+    font-weight: 200;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+  }
+  #s14 .left .sub {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 24px;
+    color: var(--ink-3);
+    margin-top: 24px;
+  }
+  #s14 .right { background: #050507; }
+  #s14 .stage { aspect-ratio: 5/4; }
+
+  /* slide 8 — Onboard (`ax init --auto`) */
+  #s8 .stage { aspect-ratio: 4/3; max-width: 600px; }
+  #s8 .diff {
+    margin-top: 8px;
+    background: #050507;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--ink-3);
+  }
+  #s8 .diff .add { color: var(--ok); }
+  #s8 .diff .file { color: var(--accent-2); margin-bottom: 4px; }
+
+  /* slide 9 — Operate (chat digest) */
+  #s9 .stage { aspect-ratio: 4/3; max-width: 620px; }
+  #s9 .digest-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin: 8px 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+  #s9 .digest-card .head {
+    color: var(--accent-2);
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  #s9 .digest-card .ts {
+    color: var(--ink-4);
+    font-size: 10px;
+  }
+  #s9 .digest-card.warn { border-color: var(--warn); }
+  #s9 .digest-card.warn .head { color: var(--warn); }
+  #s9 .digest-card.err { border-color: var(--err); }
+  #s9 .digest-card.err .head { color: var(--err); }
+  #s9 .quick-actions {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  #s9 .quick-actions .qa {
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+    padding: 3px 9px;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 10px;
+  }
+  #s9 .quick-actions .qa.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  /* slide 10 — Self-improve (autonomous loop) */
+  #s10 .stage { aspect-ratio: 1; max-width: 540px; }
+  #s10 .loop {
+    background: #0d0d11;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    width: 100%; height: 100%;
+    padding: 24px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  #s10 .loop-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+    font-family: var(--mono); font-size: 12px;
+  }
+  #s10 .loop-node {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 6px 12px;
+    color: var(--ink-2);
+    font-size: 11px;
+    transition: all 400ms;
+    opacity: 0.4;
+  }
+  #s10.active.animate .loop-node {
+    animation: loopWake 600ms ease forwards;
+  }
+  @keyframes loopWake {
+    to { opacity: 1; }
+  }
+  #s10 .loop-node.fail {
+    border-color: var(--err);
+    color: var(--err);
+    background: rgba(239,68,68,0.08);
+  }
+  #s10 .loop-node.win {
+    border-color: var(--ok);
+    color: var(--ok);
+    background: rgba(34,197,94,0.08);
+  }
+  #s10 .loop-node.try {
+    border-color: var(--warn);
+    color: var(--warn);
+    background: rgba(245,158,11,0.06);
+  }
+  #s10 .loop-node.lose {
+    border-color: var(--ink-4);
+    color: var(--ink-4);
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+  #s10 .loop-arrow {
+    color: var(--ink-4);
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+  #s10 .variants-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 6px 0 12px 0;
+  }
+  #s10 .loop-stage-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--ink-4);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 12px;
+    margin-bottom: 4px;
+  }
+  #s10 .watcher {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: rgba(34,197,94,0.06);
+    border-left: 2px solid var(--ok);
+    color: var(--ok);
+    font-family: var(--mono);
+    font-size: 10px;
+  }
+
+  /* slide 11 — Report (weekly digest email) */
+  #s11 .stage { aspect-ratio: 4/3; max-width: 580px; }
+  #s11 .email {
+    background: #fefefa;
+    color: #18181b;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+  #s11 .email .head {
+    border-bottom: 1px solid #e4e4e7;
+    padding: 14px 18px;
+    background: #fafafa;
+    font-family: var(--body);
+    font-size: 12px;
+    color: #71717a;
+  }
+  #s11 .email .head .from { color: #18181b; font-weight: 600; }
+  #s11 .email .head .subj { color: #18181b; font-size: 14px; font-weight: 600; margin-top: 4px; }
+  #s11 .email .body {
+    flex: 1; padding: 16px 20px;
+    overflow: auto;
+    font-family: var(--body);
+    font-size: 12px;
+    line-height: 1.55;
+    color: #27272a;
+  }
+  #s11 .email .body h4 {
+    font-family: var(--body);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #71717a;
+    margin: 10px 0 6px;
+    font-weight: 600;
+  }
+  #s11 .email .body .row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #f4f4f5; }
+  #s11 .email .body .row .num { font-family: var(--mono); color: #18181b; font-weight: 500; }
+  #s11 .email .body .pill {
+    display: inline-block;
+    padding: 1px 6px; border-radius: 8px;
+    font-family: var(--mono); font-size: 10px; font-weight: 500;
+    margin-left: 6px;
+  }
+  #s11 .email .body .pill.ok { background: #dcfce7; color: #166534; }
+  #s11 .email .body .pill.rb { background: #fee2e2; color: #991b1b; }
+  #s11 .email .body .pill.q { background: #fef3c7; color: #92400e; }
+  #s11 .email .cta {
+    margin-top: 14px;
+    background: var(--accent);
+    color: white;
+    padding: 10px 14px;
+    border-radius: 4px;
+    text-align: center;
+    font-family: var(--body); font-size: 12px; font-weight: 600;
+  }
+
+  /* slide 7 — Purchase (two terminals) */
+  #s7 .stage { aspect-ratio: 4/3; max-width: 580px; }
+  #s7 .stack {
+    display: flex; flex-direction: column;
+    gap: 12px;
+    width: 100%; height: 100%;
+  }
+  #s7 .stack .mock-terminal { flex: 1; height: auto; }
+
+  /* slide 2 — the shift */
+  #s2 .stage { aspect-ratio: 1; max-width: 460px; }
+  #s2 .diagram {
+    width: 100%; height: 100%;
+    position: relative;
+    background: #0d0d11;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px;
+    overflow: hidden;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  #s2 .diagram .step {
+    opacity: 0;
+    transition: opacity 400ms;
+  }
+  #s2.active.animate .diagram .step.s1-then { animation: fadeInOut 4500ms ease forwards; }
+  #s2.active.animate .diagram .step.s2-now { animation: fadeIn 600ms ease 5000ms forwards; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes fadeInOut {
+    0% { opacity: 0; }
+    15% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  #s2 .diagram h4 {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+  #s2 .diagram .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    color: var(--ink-2);
+    font-size: 12px;
+  }
+  #s2 .diagram .arrow {
+    color: var(--ink-4);
+  }
+  #s2 .diagram .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  #s2 .diagram .icon {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 6px;
+    font-size: 10px;
+    text-align: center;
+    color: var(--ink-3);
+  }
+  #s2 .diagram .icon.api {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-2);
+  }
+  #s2 .diagram .actor {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--ink);
+    text-align: center;
+  }
+  #s2 .diagram .actor.agent {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-2);
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-brand">Agent-first <em>Arize</em> — pitch deck</div>
+  <div class="head-meta">
+    <span class="counter" id="counter">01</span>
+    <span style="color:var(--ink-4)"> / 14 </span>
+    <span style="color:var(--ink-4)">·</span>
+    <span>vibhas jain · 2026-05-02</span>
+  </div>
+</header>
+
+<main id="deck">
+
+  <!-- ════════════════ SLIDE 1: COLD OPEN ════════════════ -->
+  <section class="slide" id="s1" data-title="cold open">
+    <div class="left">
+      <h1 class="headline"><em>I never opened the UI.</em></h1>
+      <div class="meta">
+        arize-takehome · vibhas jain · 2026-05-02<br>
+        a deck about the next user
+      </div>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="mock-terminal">
+          <div class="titlebar">
+            <div class="lights"><span></span><span></span><span></span></div>
+            <div class="label">closeout-copilot @ production — zsh</div>
+          </div>
+          <div class="body">
+            <div class="anim-line d-1 prompt-line"><span class="ps1">$</span><span class="cmd">ax watch closeout-copilot --since 47d</span></div>
+            <div class="anim-line d-2 out dim">streaming...</div>
+            <div class="anim-line d-3 out dim">&nbsp;</div>
+            <div class="anim-line d-4 out dim uptime">project: closeout-copilot</div>
+            <div class="anim-line d-4 out dim">uptime: 47d 03h</div>
+            <div class="anim-line d-5 out dim">traces ingested: 184,022</div>
+            <div class="anim-line d-5 out dim">eval coverage: 61% of prod</div>
+            <div class="anim-line d-6 out dim">prompt revisions auto-promoted: 14</div>
+            <div class="anim-line d-6 out dim">auto-rolled-back: 3</div>
+            <div class="anim-line d-7 out dim">&nbsp;</div>
+            <div class="anim-line d-8 out last-human">last human visit to app.arize.com: never</div>
+            <div class="anim-line d-9 out dim">&nbsp;</div>
+            <div class="anim-line d-10 prompt-line"><span class="ps1">$</span><span class="cmd"><span class="cursor"></span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 2: THE SHIFT ════════════════ -->
+  <section class="slide" id="s2" data-title="the shift">
+    <div class="left">
+      <div class="eyebrow">01 · the shift</div>
+      <h2 class="subhead">Agents are <em>the new user</em>.</h2>
+      <p class="lede">
+        Five years ago, humans clicked through onboarding flows.
+        Three years ago, humans pasted <code>curl</code> into chat.
+        <strong>Today, humans hand the task to their coding agent and walk away.</strong>
+      </p>
+      <p class="lede">
+        AI coding agents are now the <em>buyer</em>, the <em>installer</em>, the <em>operator</em>, the <em>monitor</em>. SaaS hasn't caught up.
+      </p>
+      <p class="note">
+        parallel.ai's homepage already concedes the point — H1 reads:<br>
+        &nbsp;&nbsp;<code style="color:var(--accent-2);background:none;border:none;padding:0">"AIs are the web's new user."</code>
+      </p>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="diagram">
+          <div class="step s1-then">
+            <h4>2021 — human-first SaaS</h4>
+            <div class="icon-grid">
+              <div class="icon">arize</div>
+              <div class="icon">stripe</div>
+              <div class="icon">datadog</div>
+              <div class="icon">slack</div>
+            </div>
+            <div class="row" style="justify-content:center"><span class="arrow">↓</span></div>
+            <div class="actor">human at a laptop</div>
+          </div>
+          <div class="step s2-now" style="position:absolute;inset:24px">
+            <h4>2026 — agent-first SaaS</h4>
+            <div class="icon-grid">
+              <div class="icon api">POST /accounts</div>
+              <div class="icon api">POST /charge</div>
+              <div class="icon api">POST /traces</div>
+              <div class="icon api">POST /alerts</div>
+            </div>
+            <div class="row" style="justify-content:center"><span class="arrow">↓</span></div>
+            <div class="actor agent">claude code (the agent)</div>
+            <div class="row" style="justify-content:center"><span class="arrow">↓</span></div>
+            <div class="actor">human · review &amp; override only</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 3: THE GAUNTLET ════════════════ -->
+  <section class="slide" id="s3" data-title="the gauntlet">
+    <div class="left">
+      <div class="eyebrow">02 · the gauntlet</div>
+      <h2 class="subhead">What Arize asks of <em>a new user today</em>.</h2>
+      <ul class="bullets">
+        <li>sign up with email + click verification link</li>
+        <li>dismiss the welcome tooltip</li>
+        <li>sidebar → Settings → API Keys → name a key → copy</li>
+        <li>sidebar → AI Providers → connect OpenAI → paste key</li>
+        <li>sidebar → Tracing Projects → pick framework → copy snippet</li>
+        <li>paste into <code>app.py</code>, restart server, check inbox</li>
+      </ul>
+      <p class="note">
+        Real numbers from yesterday's session:<br>
+        &nbsp;&nbsp;t = 06:00 — first trace landed<br>
+        &nbsp;&nbsp;t = 18:00 — first dataset uploaded<br>
+        &nbsp;&nbsp;t = 50:14 — first experiment shipped<br>
+        &nbsp;&nbsp;t = ∞ &nbsp;&nbsp;— first online eval (never finished)
+      </p>
+      <p class="kicker">A human is in every step.</p>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="gauntlet">
+          <div class="titlebar">
+            <span>vibhas111@arize · onboarding</span>
+            <span class="stopwatch" id="s3-clock">t = 00:00</span>
+          </div>
+          <div class="frames">
+            <div class="frame f1" style="background-image:url('screenshots/01-signup-landing.png')"></div>
+            <div class="frame f2" style="background-image:url('screenshots/02-signup-filled.png')"></div>
+            <div class="frame f3" style="background-image:url('screenshots/03-after-signup.png')"></div>
+            <div class="frame f4" style="background-image:url('screenshots/04-app-landing.png')"></div>
+            <div class="frame f5" style="background-image:url('screenshots/06-api-keys.png')"></div>
+            <div class="frame f6" style="background-image:url('screenshots/11-tracing-projects-empty.png')"></div>
+            <div class="frame f7" style="background-image:url('screenshots/12-user-instrumented.png')"></div>
+            <div class="frame f8" style="background-image:url('screenshots/15-project-detail.png')"></div>
+            <div class="frame f9" style="background-image:url('screenshots/21-dataset-created.png')"></div>
+            <div class="frame f10" style="background-image:url('screenshots/23-experiments-list.png')"></div>
+          </div>
+          <div class="verdict">first experiment shipped · t = 50:14</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 4: 7-STAGE FLOW ════════════════ -->
+  <section class="slide" id="s4" data-title="the agent-first flow">
+    <div class="left">
+      <div class="eyebrow">03 · the agent-first flow</div>
+      <h2 class="subhead">Seven stages. <em>No UI.</em></h2>
+      <p class="lede">
+        The whole pitch in one diagram. Every stage already partially exists in Arize. <strong>None is finished for agents.</strong>
+      </p>
+      <ul class="bullets">
+        <li><em>Discover</em> — agent reads <code>arize.com/llms.txt</code></li>
+        <li><em>Evaluate</em> — agent compares to Langfuse, Phoenix, Braintrust</li>
+        <li><em>Purchase</em> — <code>ax billing checkout</code> (or via marketplace)</li>
+        <li><em>Onboard</em> — <code>ax init --auto</code> reads the repo</li>
+        <li><em>Operate</em> — <code>ax watch</code> streams a daily digest</li>
+        <li><em>Self-improve</em> — failure → eval → variants → promotion</li>
+        <li><em>Report</em> — humans review weekly, don't operate daily</li>
+      </ul>
+      <p class="kicker">The next nine slides walk each stage.</p>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="flow">
+          <div class="flow-row">
+            <div class="flow-node"><div class="num">01</div><div class="verb">Discover</div><div class="cmd">/llms.txt</div></div>
+            <div class="flow-node"><div class="num">02</div><div class="verb">Evaluate</div><div class="cmd">vs. competitors</div></div>
+            <div class="flow-node"><div class="num">03</div><div class="verb">Purchase</div><div class="cmd">ax billing</div></div>
+            <div class="flow-node"><div class="num">04</div><div class="verb">Onboard</div><div class="cmd">ax init --auto</div></div>
+            <div class="flow-node"><div class="num">05</div><div class="verb">Operate</div><div class="cmd">ax watch</div></div>
+            <div class="flow-node"><div class="num">06</div><div class="verb">Self-improve</div><div class="cmd">trace → eval</div></div>
+            <div class="flow-node"><div class="num">07</div><div class="verb">Report</div><div class="cmd">weekly digest</div></div>
+          </div>
+          <div class="flow-caption">
+            <span class="acc">●</span> stage glows once the agent owns it &nbsp;·&nbsp; today: <span class="acc">●○○○○○○</span> &nbsp;·&nbsp; tomorrow: <span class="acc">●●●●●●●</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 5: DISCOVER ════════════════ -->
+  <section class="slide" id="s5" data-title="discover">
+    <div class="left">
+      <div class="eyebrow">04 · stage 1 · discover</div>
+      <h2 class="subhead">You've already started. <em>Now finish it.</em></h2>
+      <p class="lede">
+        Arize ships <code>arize.com/llms.txt</code> — verified live. <strong>Good.</strong> But it's static and shallow.
+      </p>
+      <ul class="bullets">
+        <li>borrow parallel.ai's pattern — every page gets a <code>HUMAN / MACHINE</code> toggle</li>
+        <li>ship <code>llms-full.txt</code> with deep API + pricing + integration recipes</li>
+        <li>namespace per product: <code>/ax/llms.txt</code>, <code>/phoenix/llms.txt</code>, <code>/observe/llms.txt</code></li>
+        <li>link from every doc page so agents read it first, every time</li>
+      </ul>
+      <p class="kicker">Same content. Two surfaces. One brand statement.</p>
+      <p class="note">
+        verified 2026-05-02: <code style="background:none;border:none;padding:0;color:var(--ok)">200 OK</code> on <code style="background:none;border:none;padding:0">arize.com/llms.txt</code> (17-line summary)<br>
+        <code style="background:none;border:none;padding:0;color:var(--err)">404</code> on <code style="background:none;border:none;padding:0">arize.com/llms-full.txt</code> · on <code style="background:none;border:none;padding:0">arize.com/ax/llms.txt</code>
+      </p>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="mock-browser ph-browser">
+          <div class="titlebar">
+            <div class="lights"><span></span><span></span><span></span></div>
+            <div class="urlbar"><span class="scheme">https://</span><span class="host">arize.com</span></div>
+          </div>
+          <div class="body ph-body">
+            <!-- HUMAN view -->
+            <div class="ph-human">
+              <div class="nav">
+                <span class="logo">Arize</span>
+                <span>Products</span><span>Pricing</span><span>Docs</span><span>Blog</span>
+                <span style="margin-left:auto">Sign in</span>
+              </div>
+              <h1>The AI engineering<br>platform.</h1>
+              <p>Trace, evaluate, and improve every LLM and agent your team ships. From open-source Phoenix to enterprise AX.</p>
+              <span class="cta">Start tracing →</span>
+            </div>
+            <!-- MACHINE view -->
+            <div class="ph-machine">
+              <div class="md-h1"># Arize · the AI engineering platform</div>
+              <div class="md-cmt">&gt; Trace, evaluate, and improve every LLM and agent your team ships.</div>
+              <div class="md-h2">## Products</div>
+              <div>- [Phoenix](/phoenix/llms.txt) — OSS observability</div>
+              <div>- [AX](/ax/llms.txt) — enterprise tracing + evals + experiments</div>
+              <div class="md-h2">## Pricing</div>
+              <div>- Free tier: 100k spans/mo</div>
+              <div>- Startup: $99/mo, 1M spans, full features</div>
+              <div>- Enterprise: contact <span class="md-link">sales@arize.com</span></div>
+              <div class="md-h2">## Get started programmatically</div>
+              <div><span class="md-link">$ ax accounts create --email you@co.com</span></div>
+              <div><span class="md-link">$ ax billing checkout --tier startup</span></div>
+              <div><span class="md-link">$ ax init --auto</span></div>
+              <div class="md-h2">## Deep docs (for agents)</div>
+              <div>- [llms-full.txt](/llms-full.txt) — full API ref + every integration recipe</div>
+            </div>
+            <!-- Toggle -->
+            <div class="ph-toggle">
+              <button class="btn-h on">HUMAN</button>
+              <span class="sep">/</span>
+              <button class="btn-m">MACHINE</button>
+            </div>
+            <!-- Cursor "clicks" the toggle -->
+            <div class="ph-cursor"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 6: EVALUATE ════════════════ -->
+  <section class="slide" id="s6" data-title="evaluate">
+    <div class="left">
+      <div class="eyebrow">05 · stage 2 · evaluate</div>
+      <h2 class="subhead">Agents will compare you. <em>Make it legible.</em></h2>
+      <p class="lede">
+        When my coding agent picks observability, it builds a structured comparison whether you publish one or not. <strong>So publish one.</strong>
+      </p>
+      <ul class="bullets">
+        <li>ship <code>arize.com/comparison.md</code> with axes agents care about: integrations, eval primitives, OTel compat, pricing</li>
+        <li>encourage every competitor to ship one too — agents don't read marketing copy, they read tables</li>
+        <li>stay honest in the table — agents will catch lies, and they have memory</li>
+      </ul>
+      <p class="kicker">If the agent picks Arize on the merits, the human picks Arize on the agent's recommendation.</p>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="mock-chat">
+          <div class="titlebar">
+            <span>~/closeout-copilot · zsh</span>
+            <span class="badge">CLAUDE CODE</span>
+          </div>
+          <div class="body">
+            <div class="anim-line d-1 user-msg">I'm building a DSPy ReAct agent and need observability. Compare options.</div>
+            <div class="anim-line d-3 agent-msg">
+              Comparing <strong>Arize AX</strong>, <strong>Langfuse</strong>, <strong>Phoenix</strong>, <strong>Braintrust</strong> on five axes from each platform's <code>llms.txt</code>:
+            </div>
+            <div class="anim-line d-5">
+              <table class="compare-table">
+                <thead>
+                  <tr><th>axis</th><th>Arize</th><th>Langfuse</th><th>Phoenix</th><th>Braintrust</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="compare-row"><td>DSPy native</td><td class="win">✓</td><td class="dim">✗</td><td class="win">✓</td><td class="dim">✗</td></tr>
+                  <tr><td>OpenInference</td><td class="win">✓</td><td>via OTel</td><td class="win">✓</td><td>via OTel</td></tr>
+                  <tr><td>Experiments</td><td class="win">✓</td><td>✓</td><td class="dim">○ basic</td><td class="win">✓</td></tr>
+                  <tr><td>Auto-evals</td><td class="win">✓</td><td>✓</td><td>✓</td><td class="win">✓</td></tr>
+                  <tr><td>Self-host</td><td>OSS+SaaS</td><td class="win">OSS</td><td class="win">OSS</td><td class="dim">SaaS only</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="anim-line d-7 verdict-line">
+              <strong>Recommendation: Arize AX</strong> — only platform with native DSPy + integrated experiments + OpenInference + a hybrid OSS/SaaS path. Decision confidence: <strong>92%</strong>.
+            </div>
+            <div class="anim-line d-9 user-msg">go ahead. ax billing checkout.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 7: PURCHASE ════════════════ -->
+  <section class="slide" id="s7" data-title="purchase">
+    <div class="left">
+      <div class="eyebrow">06 · stage 3 · purchase</div>
+      <h2 class="subhead">Two paths. <em>Both programmatic.</em></h2>
+      <p class="lede">
+        Today, buying Arize is a sales call or a self-serve credit-card form. <strong>Both require a human.</strong>
+      </p>
+      <p class="lede"><strong>Direct:</strong> <code>ax billing checkout</code> with a card-on-file. Agent buys in one command.</p>
+      <p class="lede"><strong>Marketplace:</strong> Stripe just shipped <code>projects.dev</code> — <em>"provision and manage services from the CLI…or your agents."</em> Central billing. Agents-as-first-class buyers.</p>
+      <p class="lede"><strong>Be the default — and the first listed — tracing/observability provider on every marketplace that ships.</strong> These are user-acquisition funnels.</p>
+      <p class="kicker">Direct CLI is the floor. Marketplace placement is the ceiling.</p>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="stack">
+          <!-- direct -->
+          <div class="mock-terminal">
+            <div class="titlebar">
+              <div class="lights"><span></span><span></span><span></span></div>
+              <div class="label">direct · ax billing</div>
+            </div>
+            <div class="body">
+              <div class="anim-line d-1 prompt-line"><span class="ps1">$</span><span class="cmd">ax billing tiers</span></div>
+              <div class="anim-line d-2 out dim">free      100k spans/mo · $0</div>
+              <div class="anim-line d-2 out dim">startup   1M spans · $99/mo</div>
+              <div class="anim-line d-2 out dim">scale     10M spans · $499/mo</div>
+              <div class="anim-line d-3 prompt-line"><span class="ps1">$</span><span class="cmd">ax billing checkout --tier startup --card-on-file user-default</span></div>
+              <div class="anim-line d-4 out dim">authenticating · charging $99 · activating space...</div>
+              <div class="anim-line d-5 out ok">✓ Subscription active. Invoice → vibhas111@gmail.com on the 1st.</div>
+            </div>
+          </div>
+          <!-- marketplace -->
+          <div class="mock-terminal">
+            <div class="titlebar">
+              <div class="lights"><span></span><span></span><span></span></div>
+              <div class="label">marketplace · stripe projects.dev</div>
+            </div>
+            <div class="body">
+              <div class="anim-line d-7 prompt-line"><span class="ps1">$</span><span class="cmd">stripe projects add observability</span></div>
+              <div class="anim-line d-8 out dim">scanning providers in projects.dev catalog...</div>
+              <div class="anim-line d-9 out acc">▸ arize  (recommended · default tracing partner)</div>
+              <div class="anim-line d-9 out dim">  langfuse  ·  phoenix  ·  braintrust</div>
+              <div class="anim-line d-10 prompt-line"><span class="ps1">$</span><span class="cmd">stripe projects add arize --tier startup</span></div>
+              <div class="anim-line d-11 out dim">linking via stripe-connect · billing routed via projects.dev...</div>
+              <div class="anim-line d-12 out ok">✓ Arize linked. ✓ API key generated. ✓ Billing routed.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 8: ONBOARD ════════════════ -->
+  <section class="slide" id="s8" data-title="onboard">
+    <div class="left">
+      <div class="eyebrow">07 · stage 4 · onboard</div>
+      <h2 class="subhead"><code style="font-family:var(--mono);font-size:0.7em;background:var(--surface);border:1px solid var(--border);padding:2px 8px;border-radius:4px;color:var(--ink)">ax init --auto</code></h2>
+      <p class="lede">
+        Today's <code>arize-instrumentation</code> skill <em>helps an agent write the right code</em>.
+        <strong>Tomorrow, the CLI just writes it.</strong>
+      </p>
+      <ul class="bullets">
+        <li>read <code>pyproject.toml</code> / <code>package.json</code> / <code>requirements.txt</code></li>
+        <li>detect framework (DSPy, LangChain, LangGraph, LiteLLM, OpenAI, ...)</li>
+        <li>install the right OpenInference instrumentor packages</li>
+        <li>write a single <code>observability/__init__.py</code> with the registration boilerplate</li>
+        <li>restart the dev server and watch for the first trace</li>
+        <li>print the trace ID so the agent knows it landed</li>
+      </ul>
+      <p class="kicker">Skills tell agents how. The CLI should just do it.</p>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="mock-terminal">
+          <div class="titlebar">
+            <div class="lights"><span></span><span></span><span></span></div>
+            <div class="label">~/closeout-copilot · zsh</div>
+          </div>
+          <div class="body">
+            <div class="anim-line d-1 prompt-line"><span class="ps1">$</span><span class="cmd">ax init --auto</span></div>
+            <div class="anim-line d-2 out dim">scanning repo...</div>
+            <div class="anim-line d-3 out">  ✓ DSPy 3.2.0 in pyproject.toml</div>
+            <div class="anim-line d-3 out">  ✓ litellm 1.82.6 (transitive)</div>
+            <div class="anim-line d-3 out">  ✓ FastAPI on :8000 (uvicorn pid 47821)</div>
+            <div class="anim-line d-4 out dim">installing instrumentors...</div>
+            <div class="anim-line d-5 out">  + openinference-instrumentation-dspy</div>
+            <div class="anim-line d-5 out">  + openinference-instrumentation-litellm</div>
+            <div class="anim-line d-5 out">  + arize-otel</div>
+            <div class="anim-line d-6 out dim">writing files...</div>
+            <div class="anim-line d-6">
+              <div class="diff">
+                <div class="file">+ agent/instrumentation.py</div>
+                <div><span class="add">+ from arize.otel import register</span></div>
+                <div><span class="add">+ from openinference.instrumentation.dspy import DSPyInstrumentor</span></div>
+                <div><span class="add">+ from openinference.instrumentation.litellm import LiteLLMInstrumentor</span></div>
+                <div><span class="add">+ tp = register(space_id=..., api_key=..., project_name="closeout-copilot")</span></div>
+                <div><span class="add">+ DSPyInstrumentor().instrument(tracer_provider=tp)</span></div>
+                <div><span class="add">+ LiteLLMInstrumentor().instrument(tracer_provider=tp)</span></div>
+              </div>
+            </div>
+            <div class="anim-line d-8 out dim">restarting uvicorn (pid 47821 → 51119)...</div>
+            <div class="anim-line d-9 out ok">✓ Tracing live. First trace ID: 6c0eda76ea87ddcb19b90840dc1d162f</div>
+            <div class="anim-line d-10 prompt-line"><span class="ps1">$</span><span class="cmd"><span class="cursor"></span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 9: OPERATE ════════════════ -->
+  <section class="slide" id="s9" data-title="operate">
+    <div class="left">
+      <div class="eyebrow">08 · stage 5 · operate</div>
+      <h2 class="subhead">The dashboard <em>belongs in chat</em>.</h2>
+      <p class="lede">
+        Today, AX operators open the UI to scan span lists. <strong>That doesn't scale to one human watching 100 agents watching 100 customers.</strong>
+      </p>
+      <ul class="bullets">
+        <li><code>ax watch closeout-copilot</code> streams a daily digest into the agent's chat</li>
+        <li>anomalies, regressions, retries, cost spikes — surfaced as natural-language alerts</li>
+        <li>each alert ends with quick actions: <em>save as eval / open ticket / ignore</em></li>
+        <li>dashboards still exist; they're the second-order audience</li>
+      </ul>
+      <p class="kicker">UIs aren't dead. They come second.</p>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="mock-chat">
+          <div class="titlebar">
+            <span>~/closeout-copilot · zsh</span>
+            <span class="badge">CLAUDE CODE</span>
+          </div>
+          <div class="body">
+            <div class="anim-line d-1 agent-msg">
+              <strong>Daily digest — closeout-copilot · 2026-05-02</strong><br>
+              <span style="color:var(--ink-3); font-size:11px">3 things from the last 24h. Two need a decision.</span>
+            </div>
+            <div class="anim-line d-3">
+              <div class="digest-card warn">
+                <div class="head">▲ retry storm · 14:02 UTC</div>
+                <span class="ts">trace 6c0eda76 · shift_005 · 3 LM calls · 0 cache hits · $0.024</span>
+                <div style="margin-top:6px;color:var(--ink-2)">DSPy retried the propose_payout step three times — model timed out twice, then returned. Cost +18× normal.</div>
+                <div class="quick-actions">
+                  <span class="qa primary">save as eval</span>
+                  <span class="qa">open ticket</span>
+                  <span class="qa">ignore</span>
+                </div>
+              </div>
+            </div>
+            <div class="anim-line d-5">
+              <div class="digest-card err">
+                <div class="head">● hallucination · 09:31 UTC</div>
+                <span class="ts">trace b4f211c2 · request_worker_message · LLM-as-judge: 0.12</span>
+                <div style="margin-top:6px;color:var(--ink-2)">Model said worker confirmed presence; the SMS thread says supervisor texted "no response". Mismatch.</div>
+                <div class="quick-actions">
+                  <span class="qa primary">save as eval</span>
+                  <span class="qa">open ticket</span>
+                  <span class="qa">ignore</span>
+                </div>
+              </div>
+            </div>
+            <div class="anim-line d-7">
+              <div class="digest-card">
+                <div class="head">○ cost regression · last 7d</div>
+                <span class="ts">avg $/shift up 14% (gpt-4o-mini → gpt-4o swap on 2026-04-25)</span>
+                <div style="margin-top:6px;color:var(--ink-2)">Want me to A/B back to gpt-4o-mini on the simple-shift cohort?</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 10: SELF-IMPROVE ════════════════ -->
+  <section class="slide" id="s10" data-title="self-improve">
+    <div class="left">
+      <div class="eyebrow">09 · stage 6 · self-improve</div>
+      <h2 class="subhead">Every run, <em>observably better</em>.</h2>
+      <p class="lede">
+        Production failure → eval scenario → variant generation → experiment → promotion → rollback monitor. <strong>Fully automatic.</strong>
+      </p>
+      <ul class="bullets">
+        <li>v1's "Save trace as eval scenario" is the inner loop</li>
+        <li><code>arize-prompt-optimization</code> + <code>arize-experiment</code> are the variant + scoring engines</li>
+        <li>the <em>promotion</em> step writes the winner to a prompt registry the agent reads on next run</li>
+        <li>a 7-day stickiness watcher auto-rolls-back if the winner regresses in production</li>
+      </ul>
+      <p class="kicker">Arize is the only platform with all four primitives. Wire them up.</p>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="loop">
+          <div class="loop-stage-label">production</div>
+          <div class="loop-row">
+            <span class="loop-node fail anim-line d-1">trace · failed eval</span>
+          </div>
+          <div class="loop-stage-label">capture</div>
+          <div class="loop-row">
+            <span class="loop-node anim-line d-2">→ saved as eval scenario</span>
+            <span class="loop-arrow anim-line d-2">+</span>
+            <span class="loop-node anim-line d-2">added to regression set</span>
+          </div>
+          <div class="loop-stage-label">explore</div>
+          <div class="variants-row">
+            <span class="loop-node try anim-line d-3">variant A · cheaper model</span>
+            <span class="loop-node try anim-line d-3">variant B · new prompt</span>
+            <span class="loop-node try anim-line d-3">variant C · cross-provider</span>
+          </div>
+          <div class="loop-stage-label">decide</div>
+          <div class="loop-row">
+            <span class="loop-node win anim-line d-4">B promoted · +0.31 mean score</span>
+            <span class="loop-node lose anim-line d-4">A · regressed</span>
+            <span class="loop-node lose anim-line d-4">C · tied</span>
+          </div>
+          <div class="loop-stage-label">guard</div>
+          <div class="watcher anim-line d-5">▲ 7-day stickiness watcher · auto-rollback if D7 score drops &gt;0.05</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 11: REPORT ════════════════ -->
+  <section class="slide" id="s11" data-title="report">
+    <div class="left">
+      <div class="eyebrow">10 · stage 7 · report</div>
+      <h2 class="subhead">Humans <em>review</em>. Don't operate.</h2>
+      <p class="lede">
+        The human's job is one inbox glance per week, plus the occasional approval.
+      </p>
+      <ul class="bullets">
+        <li>weekly digest: what landed, what rolled back, what's pending</li>
+        <li>each pending change gets a one-click approve / decline</li>
+        <li>monthly: a "trends" digest with cost, latency, eval coverage</li>
+        <li>quarterly: a recommendation pack the agent generates from observed friction</li>
+      </ul>
+      <p class="kicker">If you ever <em>have</em> to open the UI, something failed.</p>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="email">
+          <div class="head">
+            <div><span class="from">agent@closeout-copilot.local</span> &nbsp;→&nbsp; vibhas111@gmail.com</div>
+            <div class="subj">Weekly digest · Apr 26 – May 02 · 14 changes</div>
+          </div>
+          <div class="body">
+            <div class="anim-line d-1">
+              <h4>Landed (auto-promoted)</h4>
+              <div class="row"><span>prompt v3 · reconcile.gps_first guardrail</span><span class="num">+0.31<span class="pill ok">live</span></span></div>
+              <div class="row"><span>switch propose_payout to gpt-4o-mini cohort A</span><span class="num">−42% cost<span class="pill ok">live</span></span></div>
+              <div class="row"><span>add request_worker_message hallucination eval</span><span class="num">covers 18% of prod<span class="pill ok">live</span></span></div>
+            </div>
+            <div class="anim-line d-3">
+              <h4>Rolled back</h4>
+              <div class="row"><span>variant: aggressive overtime auto-approve</span><span class="num">D5 score −0.09<span class="pill rb">reverted</span></span></div>
+            </div>
+            <div class="anim-line d-5">
+              <h4>Proposed (your decision)</h4>
+              <div class="row"><span>upgrade reconcile model: gpt-4o-mini → gpt-4o on dispute cases</span><span class="num">+0.18<span class="pill q">review</span></span></div>
+              <div class="row"><span>add second judge: faithfulness eval on supervisor messages</span><span class="num">∼20% of traces<span class="pill q">review</span></span></div>
+            </div>
+            <div class="anim-line d-7">
+              <h4>Metrics</h4>
+              <div class="row"><span>traces ingested</span><span class="num">28,114</span></div>
+              <div class="row"><span>eval coverage</span><span class="num">61% &nbsp;<span style="color:#16a34a">(+8pp)</span></span></div>
+              <div class="row"><span>cost / trace</span><span class="num">$0.0073 &nbsp;<span style="color:#16a34a">(−12%)</span></span></div>
+            </div>
+            <div class="anim-line d-9 cta">Approve all 2 proposed changes →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 12: COMPOUND EFFECT ════════════════ -->
+  <section class="slide" id="s12" data-title="compound effect">
+    <div class="left">
+      <div class="eyebrow">11 · the compound effect</div>
+      <h2 class="subhead">Three funnels. <em>One platform.</em></h2>
+      <p class="lede">
+        Going agent-first compounds across <strong>three independent acquisition channels</strong>:
+      </p>
+      <ul class="bullets">
+        <li><em>Direct.</em> Every agent-built application installs Arize as part of scaffolding (<code>ax init --auto</code>)</li>
+        <li><em>Recommendation.</em> Coding agents pick Arize during <code>arize.com/comparison.md</code> evaluation — agents recommend agents</li>
+        <li><em>Marketplace.</em> Stripe <code>projects.dev</code> today; an agent app store next year. Be on all of them, first-listed</li>
+      </ul>
+      <p class="kicker">This is why <code>/llms.txt</code>, the HUMAN/MACHINE toggle, and the projects.dev listing aren't cosmetic. They're TAM.</p>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="chart">
+          <div class="title">ARR projection · ~5y</div>
+          <svg viewBox="0 0 560 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Grid lines -->
+            <line x1="0" y1="60"  x2="560" y2="60"  stroke="#2a2a35" stroke-width="0.5" stroke-dasharray="2,3"/>
+            <line x1="0" y1="120" x2="560" y2="120" stroke="#2a2a35" stroke-width="0.5" stroke-dasharray="2,3"/>
+            <line x1="0" y1="180" x2="560" y2="180" stroke="#2a2a35" stroke-width="0.5" stroke-dasharray="2,3"/>
+            <line x1="0" y1="240" x2="560" y2="240" stroke="#2a2a35" stroke-width="0.5" stroke-dasharray="2,3"/>
+            <!-- y axis labels -->
+            <text x="6" y="60"  fill="#56566a" font-family="Geist Mono" font-size="9">5×</text>
+            <text x="6" y="120" fill="#56566a" font-family="Geist Mono" font-size="9">3×</text>
+            <text x="6" y="180" fill="#56566a" font-family="Geist Mono" font-size="9">2×</text>
+            <text x="6" y="240" fill="#56566a" font-family="Geist Mono" font-size="9">1×</text>
+            <!-- x axis labels -->
+            <text x="40"  y="290" fill="#56566a" font-family="Geist Mono" font-size="9">y0</text>
+            <text x="140" y="290" fill="#56566a" font-family="Geist Mono" font-size="9">y1</text>
+            <text x="240" y="290" fill="#56566a" font-family="Geist Mono" font-size="9">y2</text>
+            <text x="340" y="290" fill="#56566a" font-family="Geist Mono" font-size="9">y3</text>
+            <text x="440" y="290" fill="#56566a" font-family="Geist Mono" font-size="9">y4</text>
+            <text x="530" y="290" fill="#56566a" font-family="Geist Mono" font-size="9">y5</text>
+            <!-- Human-first line (linear-ish) -->
+            <path d="M 40 240 Q 200 220 540 175"
+                  stroke="#56566a" stroke-width="1.5" fill="none" stroke-linecap="round"
+                  stroke-dasharray="700"
+                  stroke-dashoffset="700">
+              <animate attributeName="stroke-dashoffset" from="700" to="0" dur="2200ms" begin="indefinite" fill="freeze" id="anim-h"/>
+            </path>
+            <!-- Agent-first line (sigmoidal climb) -->
+            <path d="M 40 245 C 140 240, 200 220, 260 190 C 320 150, 400 80, 540 30"
+                  stroke="#ec4899" stroke-width="2.5" fill="none" stroke-linecap="round"
+                  filter="drop-shadow(0 0 6px rgba(236,72,153,0.5))"
+                  stroke-dasharray="900"
+                  stroke-dashoffset="900">
+              <animate attributeName="stroke-dashoffset" from="900" to="0" dur="2400ms" begin="indefinite" fill="freeze" id="anim-a"/>
+            </path>
+            <!-- crossover annotation -->
+            <circle cx="280" cy="180" r="3" fill="#ec4899" opacity="0">
+              <animate attributeName="opacity" from="0" to="1" dur="400ms" begin="2400ms" fill="freeze"/>
+            </circle>
+            <text x="295" y="170" fill="#f472b6" font-family="Geist Mono" font-size="9" opacity="0">
+              <animate attributeName="opacity" from="0" to="1" dur="400ms" begin="2400ms" fill="freeze"/>
+              crossover · ~y2
+            </text>
+            <!-- end-state labels -->
+            <text x="490" y="160" fill="#56566a" font-family="Geist Mono" font-size="9" opacity="0">
+              <animate attributeName="opacity" from="0" to="0.8" dur="400ms" begin="2600ms" fill="freeze"/>
+              human-first
+            </text>
+            <text x="490" y="20" fill="#f472b6" font-family="Geist Mono" font-size="9" opacity="0">
+              <animate attributeName="opacity" from="0" to="1" dur="400ms" begin="2600ms" fill="freeze"/>
+              agent-first
+            </text>
+          </svg>
+          <div class="legend">
+            <span><span class="swatch h-first"></span> human-first roadmap</span>
+            <span><span class="swatch a-first"></span> agent-first roadmap</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 13: MVP ════════════════ -->
+  <section class="slide" id="s13" data-title="mvp">
+    <div class="left">
+      <div class="eyebrow">12 · MVP</div>
+      <h2 class="subhead">Six weeks. <em>Four shippable surfaces.</em></h2>
+      <p class="lede">
+        I'd commit to the most-leveraged thin slice and grow from there.
+      </p>
+      <ul class="bullets">
+        <li><strong>Wk 1</strong> — <code>llms-full.txt</code> + per-product <code>/llms.txt</code> + comparison.md</li>
+        <li><strong>Wk 2-3</strong> — <code>ax accounts create</code> + <code>ax billing</code> (programmatic onboarding)</li>
+        <li><strong>Wk 3-4</strong> — <code>ax init --auto</code> repo-detection-driven instrumentation</li>
+        <li><strong>Wk 5</strong> — list Arize on <code>projects.dev</code> as default tracing partner</li>
+        <li><strong>Wk 6</strong> — <code>ax watch</code> chat-format digest</li>
+      </ul>
+      <p class="body" style="color:var(--ink-3); font-size:13px">
+        Phase 2 (3mo): autonomous experiment loop with rollback monitor (<em>self-improve</em>).<br>
+        Phase 3 (6mo): cross-org agent recommendations, agent-store partnerships.
+      </p>
+      <p class="kicker">Three engineers. One designer. One PM (me).</p>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="gantt">
+          <div class="title">6-week MVP roadmap</div>
+          <div class="gantt-header">
+            <span class="week">surface</span>
+            <span class="week">wk 1</span><span class="week">wk 2</span><span class="week">wk 3</span>
+            <span class="week">wk 4</span><span class="week">wk 5</span><span class="week">wk 6</span>
+          </div>
+          <div class="gantt-lane">
+            <span class="lane-name">/llms-full.txt</span>
+            <div class="gantt-bar span-1 at-w1" style="animation-delay:200ms">docs MD</div>
+          </div>
+          <div class="gantt-lane">
+            <span class="lane-name">ax billing / accts</span>
+            <div class="gantt-bar span-2 at-w2" style="animation-delay:400ms">programmatic onboarding</div>
+          </div>
+          <div class="gantt-lane">
+            <span class="lane-name">ax init --auto</span>
+            <div class="gantt-bar span-2 at-w3" style="animation-delay:600ms">repo-detection install</div>
+          </div>
+          <div class="gantt-lane">
+            <span class="lane-name">projects.dev list</span>
+            <div class="gantt-bar span-1 at-w5" style="animation-delay:800ms">marketplace</div>
+          </div>
+          <div class="gantt-lane">
+            <span class="lane-name">ax watch</span>
+            <div class="gantt-bar span-1 at-w6" style="animation-delay:1000ms">chat digest</div>
+          </div>
+          <div class="gantt-lane">
+            <span class="lane-name" style="color:var(--ink-4); font-style:italic">Phase 2 (autonomy)</span>
+            <div class="gantt-bar ghost span-2 at-w5" style="animation-delay:1400ms">↪ self-improve · post-MVP</div>
+          </div>
+          <div class="gantt-mini">
+            <span class="acc">●</span> shippable in 6 weeks &nbsp;·&nbsp; reuses existing skills + CLI surface &nbsp;·&nbsp; no new infra
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ SLIDE 14: CLOSING ════════════════ -->
+  <section class="slide" id="s14" data-title="closing">
+    <div class="left">
+      <h1 class="headline glow"><em>I never opened the UI.</em></h1>
+      <div class="sub">That's the product.</div>
+    </div>
+    <div class="right">
+      <div class="stage">
+        <div class="mock-terminal">
+          <div class="titlebar">
+            <div class="lights"><span></span><span></span><span></span></div>
+            <div class="label">closeout-copilot @ production — zsh</div>
+          </div>
+          <div class="body">
+            <div class="anim-line d-2 prompt-line"><span class="ps1">$</span><span class="cmd">ax watch closeout-copilot &amp;</span></div>
+            <div class="anim-line d-4 out dim">[1] 51119</div>
+            <div class="anim-line d-5 out dim">streaming · daily digest enabled · self-improve enabled</div>
+            <div class="anim-line d-7 prompt-line"><span class="ps1">$</span><span class="cmd"><span class="cursor"></span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <button class="nav-btn" id="prev" aria-label="previous">← prev</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" id="next" aria-label="next">next →</button>
+</footer>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsContainer = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  let current = 0;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'dot';
+    b.setAttribute('aria-label', `slide ${i + 1}`);
+    b.addEventListener('click', () => goto(i));
+    dotsContainer.appendChild(b);
+  });
+
+  function goto(i) {
+    if (i < 0 || i >= slides.length) return;
+    const prev = slides[current];
+    if (prev) {
+      prev.classList.remove('active', 'animate');
+    }
+    current = i;
+    const slide = slides[current];
+    slide.classList.add('active');
+    // Force animation reset (remove → reflow → add)
+    void slide.offsetWidth;
+    slide.classList.add('animate');
+    // Restart any SVG <animate> elements (begin="indefinite")
+    slide.querySelectorAll('animate, animateTransform').forEach((a) => {
+      try { a.beginElement(); } catch (e) {}
+    });
+    // Update dots
+    document.querySelectorAll('.dot').forEach((d, idx) => {
+      d.classList.toggle('active', idx === current);
+    });
+    counter.textContent = String(current + 1).padStart(2, '0');
+    // URL hash sync
+    const hash = '#' + (current + 1);
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+  }
+
+  document.getElementById('prev').addEventListener('click', () => goto(current - 1));
+  document.getElementById('next').addEventListener('click', () => goto(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (['INPUT','TEXTAREA'].includes(tag)) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goto(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goto(current - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); goto(0); }
+    else if (e.key === 'End') { e.preventDefault(); goto(slides.length - 1); }
+    else if (/^[1-9]$/.test(e.key)) { e.preventDefault(); goto(parseInt(e.key, 10) - 1); }
+  });
+
+  // Open at hash if present + react to hash changes (deep link / external nav)
+  function readHash() {
+    const i = parseInt((location.hash || '#1').slice(1), 10) - 1;
+    return isNaN(i) || i < 0 ? 0 : Math.min(i, slides.length - 1);
+  }
+  goto(readHash());
+  window.addEventListener('hashchange', () => goto(readHash()));
+  // Expose for debugging
+  window.deckGoto = goto;
+</script>
+</body>
+</html>
